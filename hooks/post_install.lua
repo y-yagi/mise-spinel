@@ -93,7 +93,9 @@ function PLUGIN:PostInstall(ctx)
         print("SPINEL_WASM_RT=0: skipping the wasm32-wasi runtime")
     else
         local skipReason = nil
-        if not ok(os.execute("grep -q '^wasm-rt:' " .. sq(buildDir .. "/Makefile"))) then
+        -- The target is in the Makefile or, in newer Spinel, in mk/wasm.mk, which the Makefile includes.
+        local makefiles = sq(buildDir .. "/Makefile") .. " " .. sq(buildDir) .. "/mk/*.mk"
+        if not ok(os.execute("cat " .. makefiles .. " 2>/dev/null | grep -q '^wasm-rt:'")) then
             skipReason = "this Spinel version has no wasm32-wasi support (no `make wasm-rt`)"
         elseif not ok(os.execute("test -x " .. sq(wasiSdk .. "/bin/clang"))) then
             skipReason = "no wasi-sdk found at "
